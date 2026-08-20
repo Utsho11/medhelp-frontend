@@ -5,7 +5,7 @@ import { IGenericErrorResponse } from "@/src/types";
 
 const instance = axios.create({
   baseURL: BASE_API_URL,
-  timeout: 30000,
+  timeout: 75000, // 75s timeout to handle free cloud cold starts gracefully
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
