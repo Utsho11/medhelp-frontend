@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Radio,
   MapPin,
@@ -27,6 +27,8 @@ import {
 } from "@/src/redux/api/userApi";
 import { useGetVolunteerEnrollmentsQuery } from "@/src/redux/api/courseApi";
 import { BASE_API_URL } from "@/src/constants/constants";
+import ResponderChat from "@/src/components/emergency/ResponderChat";
+import LiveTrackerMap from "@/src/components/emergency/LiveTrackerMap";
 import { toast } from "sonner";
 
 export default function VolunteerDashboard() {
@@ -65,7 +67,6 @@ export default function VolunteerDashboard() {
         }
       },
       async () => {
-        // Default coordinates fallback
         try {
           await updateAvailability({
             isAvailable: newStatus,
@@ -145,9 +146,9 @@ export default function VolunteerDashboard() {
         </div>
       </div>
 
-      {/* Active Mission Alert Box (If inService) */}
+      {/* Active Mission Workspace (If inService) */}
       {runningServices && runningServices.length > 0 && (
-        <div className="bg-rose-50 border-2 border-rose-500 rounded-3xl p-6 sm:p-8 shadow-lg space-y-4 animate-in fade-in">
+        <div className="bg-rose-50 border-2 border-rose-500 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6 animate-in fade-in">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <ShieldAlert className="w-6 h-6 text-rose-600 animate-bounce" />
@@ -161,34 +162,45 @@ export default function VolunteerDashboard() {
           </div>
 
           {runningServices.map((service: any) => (
-            <div
-              key={service.id}
-              className="bg-white p-5 rounded-2xl border border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-4"
-            >
-              <div className="space-y-1">
-                <p className="text-base font-bold text-slate-900">
-                  Patient: {service.patientName || "Emergency Caller"}
-                </p>
-                <div className="flex items-center space-x-4 text-xs text-slate-600">
-                  <span className="flex items-center space-x-1">
-                    <Phone className="w-3.5 h-3.5 text-rose-600" />
-                    <span>{service.patientPhone || "Phone line active"}</span>
-                  </span>
-                  <span className="flex items-center space-x-1">
-                    <MapPin className="w-3.5 h-3.5 text-rose-600" />
-                    <span>{service.patientAddress || "GPS pinpointed"}</span>
-                  </span>
+            <div key={service.id} className="space-y-6">
+              <div className="bg-white p-5 rounded-2xl border border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-base font-bold text-slate-900">
+                    Patient: {service.patientName || "Emergency Caller"}
+                  </p>
+                  <div className="flex items-center space-x-4 text-xs text-slate-600">
+                    <span className="flex items-center space-x-1">
+                      <Phone className="w-3.5 h-3.5 text-rose-600" />
+                      <span>{service.patientPhone || "Phone line active"}</span>
+                    </span>
+                    <span className="flex items-center space-x-1">
+                      <MapPin className="w-3.5 h-3.5 text-rose-600" />
+                      <span>{service.patientAddress || "GPS pinpointed"}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3 w-full sm:w-auto">
+                  <button
+                    onClick={() => handleCompleteHelp(service.id)}
+                    disabled={isCompleting}
+                    className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-md"
+                  >
+                    Mark Mission Complete
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3 w-full sm:w-auto">
-                <button
-                  onClick={() => handleCompleteHelp(service.id)}
-                  disabled={isCompleting}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-sm"
-                >
-                  Mark Mission Complete
-                </button>
+              {/* Real-time Map and In-App Responder Chat Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <LiveTrackerMap
+                  helpId={service.id}
+                  patientLat={Number(service.latitude) || 23.8103}
+                  patientLon={Number(service.longitude) || 90.4125}
+                  initialVolunteerLat={availabilityData?.latitude}
+                  initialVolunteerLon={availabilityData?.longitude}
+                />
+                <ResponderChat helpId={service.id} />
               </div>
             </div>
           ))}

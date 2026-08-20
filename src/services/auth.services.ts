@@ -8,7 +8,13 @@ import {
 import { IUser } from "../types";
 
 export const storeUserInfo = (accessToken: string) => {
-  return setToLocalStorage(authKey, accessToken);
+  // Store in LocalStorage
+  setToLocalStorage(authKey, accessToken);
+
+  // Also set cookie for Next.js Server Middleware
+  if (typeof document !== "undefined") {
+    document.cookie = `accessToken=${accessToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+  }
 };
 
 export const getUserInfo = (): IUser | null => {
@@ -25,5 +31,8 @@ export const isLoggedIn = (): boolean => {
 };
 
 export const removeUser = () => {
-  return removeFromLocalStorage(authKey);
+  removeFromLocalStorage(authKey);
+  if (typeof document !== "undefined") {
+    document.cookie = "accessToken=; path=/; max-age=0";
+  }
 };
