@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: "MedHelp | Rapid First-Responder Emergency Network",
   description:
     "Instant emergency medical dispatch, live volunteer tracking, AI symptom triage, and certified first-aid training.",
+  icons: {
+    icon: "/icon",
+    apple: "/apple-icon",
+  },
 };
 
 export default function RootLayout({
